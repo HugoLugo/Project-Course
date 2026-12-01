@@ -56,27 +56,26 @@ flowchart LR
 
 ## Main requirements and constraints
 
-<!-- @set-align left -->
 <!-- @columns 2 4 -->
 
-### Functional requirements
+### Functional
 
 - **Sources:** CSV, JSON, XML, JSON API GET
-- **Transformations:** Filter, Select / Rename, Aggregate, Combine Tables
-- **Workflows:** compatible connections, cycle prevention, dependency ordering
-- **Feedback:** node previews, warnings, errors, cancellation
-- **Output:** CSV for tables; JSON for supported shapes
-- **Advanced:** isolated Custom Code node
+- **Transformations:** Filter, Select/Rename, Aggregate, Combine Tables
+- **Workflows:** typed connections, no cycles, dependency ordering
+- **Feedback:** previews, warnings, errors, cancellation
+- **Output:** CSV / JSON export
+- **Advanced:** isolated Custom Code
 
 <!-- @col-break -->
 
-### Quality requirements
+### Quality
 
-- **Local-first:** no upload of local file contents to a processing service
-- **Performance:** representative workflows with **at least 50,000 rows** without crashing
-- **Usability:** clear terminology and bounded previews
-- **Reliability:** independent branches can continue after an unrelated failure
-- **Code quality:** strict TypeScript and testable processing logic
+- **Privacy:** process local files on the device
+- **Performance:** at least **50,000 rows** without crashing
+- **Usability:** clear errors and bounded previews
+- **Reliability:** independent branches can still execute
+- **Code quality:** strict TypeScript and testable modules
 
 <!-- @columns -->
 ---
@@ -84,31 +83,27 @@ flowchart LR
 
 ## Proposed technologies and tools
 
-<!-- @set-align left -->
 <!-- @columns 2 4 -->
 
-### Core application
+### Application
 
-- **Language:** strict TypeScript
-- **UI:** Svelte 5 + SvelteKit
-- **Visual editor:** Svelte Flow
-- **Desktop target:** Tauri 2 (system webview + native integration)
+- **TypeScript:** main language and workflow engine
+- **Svelte 5 + SvelteKit:** user interface
+- **Svelte Flow:** visual node editor
+- **Tauri 2:** desktop packaging and native access
 
-### Why Tauri?
-
-Supports our **local-first desktop target** with a Svelte frontend and controlled native file access. Electrobun and Electron remain alternatives considered.
+**Why Tauri?** Local-first desktop delivery with a web-based interface. Electron and Electrobun were considered.
 
 <!-- @col-break -->
 
-### Processing and isolation
+### Processing and Custom Code
 
-- **Workflow engine:** independent TypeScript module
-- **Long tasks:** Web Workers where practical
-- **CSV parsing:** streaming/chunking candidate
-- **Custom Code editor:** CodeMirror 6
-- **Custom Code runtime:** restricted JavaScript candidate (QuickJS/WASM)
+- **TypeScript modules:** filter, aggregate, join, export
+- **Web Workers:** keep heavy tasks off the UI thread
+- **CodeMirror 6:** Custom Code editor
+- **QuickJS/WASM:** sandbox candidate to test
 
-**Rust** supports Tauri’s native layer; the ETL engine stays in TypeScript. A custom DSL was considered, but a restricted JavaScript runtime better matches the specification.
+**Rust** supports Tauri's native layer; the ETL engine stays in TypeScript.
 
 <!-- @columns -->
 ---
@@ -117,97 +112,81 @@ Supports our **local-first desktop target** with a Svelte frontend and controlle
 ## Proposed system architecture
 
 ```mermaid
-flowchart TB
-    UI["1. User interface<br/>Svelte UI + Svelte Flow + CodeMirror<br/>canvas, configuration, code editor, previews"]
-    E["2. Workflow engine<br/>TypeScript module<br/>validation, DAG scheduler, states"]
-    P["3. Processing layer<br/>processing nodes / Web Workers<br/>source, filter, join, aggregate, export"]
-    S["4. Custom Code runtime<br/>QuickJS/WASM candidate<br/>restricted execution"]
-    A["5. Platform layer<br/>browser development / Tauri desktop<br/>file and platform integration"]
+flowchart LR
+    UI["1. User interface<br/>Svelte + Svelte Flow"]
+    E["2. Workflow engine<br/>TypeScript"]
+    P["3. Processing layer<br/>Nodes + Workers"]
+    A["5. Platform layer<br/>Tauri"]
+    S["4. Custom Code<br/>Isolated runtime"]
 
     UI <--> E
     E <--> P
-    E <--> S
     P <--> A
+    E <--> S
 ```
 
-<!-- @callout info -->
-> The visual editor describes the workflow; the **execution engine** decides how it runs.
+**The editor defines the workflow; the engine controls execution.**
 ---
 <!-- @slide Workflow execution -->
 
 ## Workflow execution and data contracts
 
-<!-- @set-align left -->
-<!-- @set-width 82% -->
+<!-- @set-width 85% -->
 
-1. **Validate:** reject cycles, missing inputs, invalid configurations, and incompatible ports.
-2. **Order:** use a **directed acyclic graph (DAG)** and topological dependency ordering.
-3. **Execute:** run each node when all required upstream inputs are ready; multi-input nodes wait.
-4. **Propagate results:** make every completed output available to compatible downstream nodes and previews.
-5. **Report outcomes:** warnings preserve useful results; errors block dependent nodes, not independent branches.
+1. **Validate:** cycles, missing inputs, configuration, and port types.
+2. **Order:** calculate dependencies in a directed acyclic graph (DAG).
+3. **Execute:** run nodes when required inputs are ready.
+4. **Share results:** forward outputs and provide limited previews.
+5. **Handle errors:** block dependent nodes; preserve independent branches.
 
-<!-- @callout info -->
-> Data shapes: **Single value · List · Object · Table**. Field types are validated where needed.
+**Data shapes:** Single value · List · Object · Table
 ---
 <!-- @slide Semester 2 implementation plan -->
 
 ## Semester-2 implementation plan
 
-<!-- @set-align left -->
 <!-- @columns 2 4 -->
 
-### Early semester
+### Weeks 1–7
 
-**Weeks 1–2 — Feasibility**  
-Prototype Svelte Flow + Tauri; investigate sandbox and file access.
-
-**Weeks 3–4 — End-to-end slice**  
-CSV → Filter → Preview → Export.
-
-**Weeks 5–7 — Core engine**  
-Schemas, graph validation, DAG execution, node states, cancellation.
+- **1–2: Feasibility** — Tauri, Svelte Flow, sandbox prototype
+- **3–4: First workflow** — CSV → Filter → Preview → Export
+- **5–7: Core engine** — schemas, DAG execution, validation, cancellation
 
 <!-- @col-break -->
 
-### Later semester
+### Weeks 8–14
 
-**Weeks 8–10 — Complete scope**  
-Remaining transformations and sources; Custom Code integration.
-
-**Weeks 11–12 — Verification**  
-Integration, security, usability, and 50k-row performance tests.
-
-**Weeks 13–14 — Delivery**  
-Fixes, desktop packaging, documentation, final demonstration.
+- **8–10: Complete features** — remaining sources, transformations, Custom Code
+- **11–12: Verify** — 50k-row, security, integration, usability tests
+- **13–14: Deliver** — fixes, packaging, documentation, demonstration
 
 <!-- @columns -->
 
-<!-- @callout info -->
-> First milestone: a **working source → transform → preview → export** workflow.
+**First milestone:** a complete source → transform → preview → export workflow.
 ---
 <!-- @slide Open risks and next steps -->
 
 ## Open risks and next steps
 
-<!-- @set-align left -->
 <!-- @columns 2 4 -->
 
-### Risks to validate
+### Risks to verify
 
-- **Custom Code:** prototype restricted JavaScript with QuickJS/WASM; verify blocked file/network access, resource limits, and return-value validation.
-- **Performance:** benchmark **50,000-row** workflows; joins may expand memory and result size.
-- **Desktop integration:** verify Tauri permissions, file/API access, and cancellation.
+- **Custom Code:** prove isolation, time limits, and safe outputs
+- **Performance:** benchmark joins and **50,000-row** workflows
+- **Desktop:** test Tauri file access, API calls, and cancellation
 
 <!-- @col-break -->
 
-### First implementation steps
+### Immediate next steps
 
-1. Prototype **Svelte Flow + Tauri** and file access.
-2. Build typed graph validation and a minimal TypeScript executor.
-3. Demonstrate **CSV → Filter → Preview → Export**.
-4. Compare sandbox feasibility; test large-data workflows.
+1. Prototype **Svelte Flow + Tauri**.
+2. Implement graph validation and a minimal executor.
+3. Build **CSV → Filter → Preview → Export**.
+4. Test sandbox feasibility and large datasets.
 
 <!-- @columns -->
 
-<!-- @callout warning -->
-> Web Workers help responsiveness, but **do not by themselves securely isolate Custom Code**.
+**Note:** Web Workers improve responsiveness; they are not a security sandbox.
+
