@@ -111,26 +111,26 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    UI["1. User Interface"]
-    E["2. Workflow Engine"]
-    P["3. Processing Layer"]
-    S["4. Custom Code"]
-    A["5. Platform Layer"]
-
-    UI <--> E
-    E <--> P
-    E <--> S
-    P <--> A
+    UI["User Interface"] <--> E["Workflow Engine"]
+    E <--> P["Processing"]
+    P <--> A["Platform"]
+    E <--> S["Custom Code"]
 ```
 
 <!-- @set-align left -->
 <!-- xl -->
+<!-- @columns 2 4 -->
 
-- **1. User Interface:** Svelte 5, Svelte Flow, CodeMirror 6
-- **2. Workflow Engine:** TypeScript
-- **3. Processing Layer:** TypeScript, Web Workers
-- **4. Custom Code Runtime:** QuickJS/WASM (candidate)
-- **5. Platform Layer:** Tauri 2
+- **User Interface:** Svelte 5, Svelte Flow, CodeMirror 6
+- **Workflow Engine:** TypeScript
+- **Processing:** TypeScript, Web Workers
+
+<!-- @col-break -->
+
+- **Custom Code:** QuickJS/WASM candidate
+- **Platform:** Tauri 2
+
+<!-- @columns -->
 
 ---
 <!-- @slide Workflow execution -->
