@@ -110,12 +110,12 @@ flowchart LR
 ## Proposed system architecture
 
 ```mermaid
-flowchart TB
-    UI["1. User interface<br/>Svelte UI + Svelte Flow + CodeMirror<br/>canvas, configuration, code editor, previews"]
-    E["2. Workflow engine<br/>TypeScript module<br/>validation, DAG scheduler, states"]
-    P["3. Processing layer<br/>processing nodes / Web Workers<br/>source, filter, join, aggregate, export"]
-    S["4. Custom Code runtime<br/>QuickJS/WASM candidate<br/>restricted execution"]
-    A["5. Platform layer<br/>browser development / Tauri desktop<br/>file and platform integration"]
+flowchart LR
+    UI["1. User Interface"]
+    E["2. Workflow Engine"]
+    P["3. Processing Layer"]
+    S["4. Custom Code"]
+    A["5. Platform Layer"]
 
     UI <--> E
     E <--> P
@@ -123,8 +123,15 @@ flowchart TB
     P <--> A
 ```
 
-<!-- @callout info -->
-> The visual editor describes the workflow; the **execution engine** decides how it runs.
+<!-- @set-align left -->
+<!-- xl -->
+
+- **1. User Interface:** Svelte 5, Svelte Flow, CodeMirror 6
+- **2. Workflow Engine:** TypeScript
+- **3. Processing Layer:** TypeScript, Web Workers
+- **4. Custom Code Runtime:** QuickJS/WASM (candidate)
+- **5. Platform Layer:** Tauri 2
+
 ---
 <!-- @slide Workflow execution -->
 
@@ -172,8 +179,7 @@ Fixes, desktop packaging, documentation, final demonstration.
 
 <!-- @columns -->
 
-<!-- @callout info -->
-> First milestone: a **working source → transform → preview → export** workflow.
+
 ---
 <!-- @slide Open risks and next steps -->
 
